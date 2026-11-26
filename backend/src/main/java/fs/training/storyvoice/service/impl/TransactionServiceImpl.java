@@ -93,7 +93,8 @@ public class TransactionServiceImpl implements TransactionService {
                     transaction.setStatus(TransactionStatus.SUCCESS);
                     transactionRepository.save(transaction);
                     
-                    User user = transaction.getUser();
+                    User user = userRepository.findByIdWithLock(transaction.getUser().getId())
+                            .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
                     SubscriptionPackage pkg = transaction.getSubscriptionPackage();
                     
                     if (pkg.getType() == PackageType.VIP) {

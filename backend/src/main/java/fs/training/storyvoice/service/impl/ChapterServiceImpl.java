@@ -327,13 +327,15 @@ public class ChapterServiceImpl implements ChapterService {
             return getChapterContent(id, currentUser);
         }
 
+        // Khóa bản ghi User (Pessimistic Write) để tuần tự hóa các giao dịch xu của cùng 1 user,
+        // tránh race condition / lost update khi có nhiều request gửi đồng thời.
+        User user = userRepository.findByIdWithLock(currentUser.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
         if (userUnlockedChapterRepository.existsByUserIdAndChapterId(currentUser.getId(), id)) {
-            // Đã mua rồi
+            // Đã mua rồi -> trả về idempotent, không trừ xu lại
             return getChapterContent(id, currentUser);
         }
-
-        User user = userRepository.findById(currentUser.getId())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         Integer price = chapter.getPrice() != null ? chapter.getPrice() : 0;
         

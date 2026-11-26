@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { confirmDialog } from '../utils/confirm';
 import { toast } from '../utils/toast';
 
-const AccessDeniedScreen = ({ accessLevel, chapter, onUnlock }) => {
+const AccessDeniedScreen = ({ accessLevel, chapter, onUnlock, isUnlocking }) => {
   const { t } = useTranslation();
   const { user } = useContext(AuthContext);
 
@@ -45,10 +45,14 @@ const AccessDeniedScreen = ({ accessLevel, chapter, onUnlock }) => {
           </div>
 
           <button
+            type="button"
             onClick={onUnlock}
-            className="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-lg shadow-orange-950/50 mb-3 flex items-center justify-center gap-2"
+            disabled={isUnlocking}
+            className={`w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-lg shadow-orange-950/50 mb-3 flex items-center justify-center gap-2 ${
+              isUnlocking ? 'opacity-60 cursor-not-allowed' : ''
+            }`}
           >
-            <span>Mở khóa chương này</span>
+            <span>{isUnlocking ? 'Đang mở khóa...' : 'Mở khóa chương này'}</span>
             <span className="bg-black/20 px-2 py-0.5 rounded text-sm">{chapter?.price || 0} Xu</span>
           </button>
 
@@ -83,6 +87,7 @@ const ChapterPage = () => {
 
   const [chapter, setChapter] = useState(null);
   const [chapters, setChapters] = useState([]);
+  const [isUnlocking, setIsUnlocking] = useState(false);
   const [loading, setLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState(null);
 
@@ -227,6 +232,7 @@ const ChapterPage = () => {
   };
 
   const handleUnlock = async () => {
+    if (isUnlocking) return;
     if (!user) return navigate('/login');
     if (user.coinBalance < (chapter?.price || 0)) {
       if (await confirmDialog('Bạn không đủ Xu để mở khóa chương này. Vui lòng nạp thêm Xu.')) {
@@ -235,15 +241,18 @@ const ChapterPage = () => {
       return;
     }
 
-    if (await confirmDialog(`Bạn có chắc muốn mở khóa chương này với giá ${chapter?.price || 0} Xu?`)) {
-      try {
+    setIsUnlocking(true);
+    try {
+      if (await confirmDialog(`Bạn có chắc muốn mở khóa chương này với giá ${chapter?.price || 0} Xu?`)) {
         await api.post(`/chapters/${chapterId}/unlock`);
         toast.success('Mở khóa thành công!');
         fetchChapter();
         if (refreshUser) refreshUser();
-      } catch (err) {
-        toast.error(err.response?.data?.message || 'Lỗi khi mở khóa chương');
       }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Lỗi khi mở khóa chương');
+    } finally {
+      setIsUnlocking(false);
     }
   };
 
@@ -490,7 +499,7 @@ const ChapterPage = () => {
   }
 
   if (accessDenied) {
-    return <AccessDeniedScreen accessLevel={accessDenied} chapter={chapter} onUnlock={handleUnlock} />;
+    return <AccessDeniedScreen accessLevel={accessDenied} chapter={chapter} onUnlock={handleUnlock} isUnlocking={isUnlocking} />;
   }
 
   return (
