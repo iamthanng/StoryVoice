@@ -32,6 +32,22 @@ public class AudioFile {
 
     private Integer duration; // tính bằng giây
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(name = "voice_id", length = 100)
+    private String voiceId;
+
+    @Column(name = "voice_name", length = 100)
+    private String voiceName;
+
+    @Column(name = "speed")
+    private Float speed;
+
+    @Column(name = "timestamps_json", columnDefinition = "LONGTEXT")
+    private String timestampsJson;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

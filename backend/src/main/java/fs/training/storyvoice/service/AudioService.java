@@ -1,11 +1,16 @@
 package fs.training.storyvoice.service;
 
+import fs.training.storyvoice.dto.request.TtsGenerateRequest;
 import fs.training.storyvoice.dto.response.ChapterResponse;
+import fs.training.storyvoice.dto.response.UserAudioResponse;
+import fs.training.storyvoice.dto.response.VoiceResponse;
 import fs.training.storyvoice.security.UserPrincipal;
-import org.springframework.core.io.support.ResourceRegion;
-import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 public interface AudioService {
-    ChapterResponse generateOrGetTtsAudio(Long chapterId, String voiceId, UserPrincipal currentUser);
-    ResponseEntity<ResourceRegion> streamAudioResource(Long audioId, String rangeHeader);
+    ChapterResponse generateOrGetUserTtsAudio(Long chapterId, TtsGenerateRequest request, UserPrincipal currentUser);
+    List<VoiceResponse> getAvailableVoices();
+    List<VoiceResponse> getAvailableVoices(boolean forceRefresh);
+    UserAudioResponse getUserAudioForChapter(Long chapterId, UserPrincipal currentUser);
 }

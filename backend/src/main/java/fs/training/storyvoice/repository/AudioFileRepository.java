@@ -16,8 +16,20 @@ public interface AudioFileRepository extends JpaRepository<AudioFile, Long> {
     Optional<AudioFile> findByChapterIdAndSource(Long chapterId, AudioSource source);
 
     @EntityGraph(attributePaths = {"chapter"})
+    Optional<AudioFile> findFirstByChapterIdAndSource(Long chapterId, AudioSource source);
+
+    @EntityGraph(attributePaths = {"chapter"})
     List<AudioFile> findByChapterId(Long chapterId);
 
     @EntityGraph(attributePaths = {"chapter"})
     Optional<AudioFile> findFirstByChapterIdOrderByCreatedAtDesc(Long chapterId);
+
+    @EntityGraph(attributePaths = {"chapter", "user"})
+    Optional<AudioFile> findByChapterIdAndUserId(Long chapterId, Long userId);
+
+    @EntityGraph(attributePaths = {"chapter"})
+    Optional<AudioFile> findFirstByChapterIdAndVoiceIdAndSpeed(Long chapterId, String voiceId, Float speed);
+
+    @EntityGraph(attributePaths = {"chapter"})
+    List<AudioFile> findByUserIdOrderByCreatedAtDesc(Long userId);
 }
