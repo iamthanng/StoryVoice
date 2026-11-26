@@ -30,7 +30,7 @@ const ConfirmModal = () => {
             ❓
           </div>
           <h3 className="text-xl font-bold text-white text-center mb-2">
-            {config.title}
+            {config.title || t('confirm.title')}
           </h3>
           <p className="text-textSecondary text-center text-sm mb-6">
             {config.message}
@@ -40,13 +40,13 @@ const ConfirmModal = () => {
               onClick={() => handleAction(false)}
               className="flex-1 px-4 py-2.5 rounded-lg border border-gray-700 text-textSecondary hover:text-white hover:bg-gray-800 transition-colors text-sm font-medium"
             >
-              Hủy
+              {t('confirm.cancel')}
             </button>
             <button
               onClick={() => handleAction(true)}
               className="flex-1 px-4 py-2.5 rounded-lg bg-primary hover:bg-orange-600 text-white transition-colors text-sm font-bold shadow-lg shadow-orange-950/40"
             >
-              Đồng ý
+              {t('confirm.ok')}
             </button>
           </div>
         </div>

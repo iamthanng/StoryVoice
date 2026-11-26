@@ -497,5 +497,10 @@
   },
   "toast": {
     "close": "Đóng"
+  },
+  "confirm": {
+    "title": "Xác nhận",
+    "cancel": "Hủy",
+    "ok": "Đồng ý"
   }
 }
