@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Getter
 @AllArgsConstructor
@@ -24,6 +25,7 @@ public class UserPrincipal implements UserDetails {
     private String password;
 
     private Boolean isVip;
+    private LocalDateTime vipExpiration;
     private Collection<? extends GrantedAuthority> authorities;
 
     public static UserPrincipal create(User user) {
@@ -37,8 +39,21 @@ public class UserPrincipal implements UserDetails {
                 user.getEmail(),
                 user.getPassword(),
                 user.getIsVip(),
+                user.getVipExpiration(),
                 authorities
         );
+    }
+
+    public boolean hasActiveVip() {
+        if (Boolean.TRUE.equals(isVip)) return true; // Legacy support or permanent VIP
+        if (vipExpiration != null && vipExpiration.isAfter(LocalDateTime.now())) return true;
+        return false;
+    }
+
+    public boolean isAdmin() {
+        if (authorities == null) return false;
+        return authorities.stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
     @Override

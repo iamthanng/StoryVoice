@@ -36,4 +36,12 @@ public class PublicChapterController {
             @AuthenticationPrincipal UserPrincipal currentUser) {
         return ResponseEntity.ok(ApiResponse.success(chapterService.getChapterContent(id, currentUser)));
     }
+
+    @Operation(summary = "Mở khóa chương bằng Xu")
+    @PostMapping("/chapters/{id}/unlock")
+    public ResponseEntity<ApiResponse<ChapterResponse>> unlockChapter(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
+        return ResponseEntity.ok(ApiResponse.success("Mở khóa chương thành công", chapterService.unlockChapter(id, currentUser)));
+    }
 }

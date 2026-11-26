@@ -96,12 +96,7 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(
             @AuthenticationPrincipal UserPrincipal currentUser) {
-        UserResponse response = UserResponse.builder()
-                .id(currentUser.getId())
-                .username(currentUser.getUsername())
-                .email(currentUser.getEmail())
-                .isVip(currentUser.getIsVip())
-                .build();
+        UserResponse response = authService.getCurrentUser(currentUser.getId());
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 }

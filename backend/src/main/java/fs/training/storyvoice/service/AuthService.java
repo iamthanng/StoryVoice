@@ -14,4 +14,5 @@ public interface AuthService {
     AuthResponse loginWithGoogle(GoogleLoginRequest request);
     void forgotPassword(ForgotPasswordRequest request);
     void resetPassword(ResetPasswordRequest request);
+    UserResponse getCurrentUser(Long userId);
 }

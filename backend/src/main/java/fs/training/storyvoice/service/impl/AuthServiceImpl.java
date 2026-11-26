@@ -202,4 +202,12 @@ public class AuthServiceImpl implements AuthService {
                 savedUser.getEmail());
         return savedUser;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getCurrentUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        return userMapper.toUserResponse(user);
+    }
 }

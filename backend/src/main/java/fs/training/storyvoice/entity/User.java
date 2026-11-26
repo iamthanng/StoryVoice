@@ -36,6 +36,13 @@ public class User {
     @Column(name = "is_vip", nullable = false)
     private Boolean isVip = false;
 
+    @Column(name = "vip_expiration")
+    private LocalDateTime vipExpiration;
+
+    @Builder.Default
+    @Column(name = "coin_balance", nullable = false)
+    private Integer coinBalance = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -49,6 +56,9 @@ public class User {
         }
         if (this.role == null) {
             this.role = UserRole.ROLE_MEMBER;
+        }
+        if (this.coinBalance == null) {
+            this.coinBalance = 0;
         }
     }
 }
