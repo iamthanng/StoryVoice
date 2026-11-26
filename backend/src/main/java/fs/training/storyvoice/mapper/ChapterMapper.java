@@ -20,11 +20,13 @@ public interface ChapterMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "story", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     Chapter toChapter(ChapterRequest request);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "story", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     void updateChapterFromRequest(ChapterRequest request, @MappingTarget Chapter chapter);
 }

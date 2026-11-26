@@ -16,6 +16,8 @@ public interface ReadingProgressRepository extends JpaRepository<ReadingProgress
 
     Optional<ReadingProgress> findByUserIdAndChapterId(Long userId, Long chapterId);
 
+    Optional<ReadingProgress> findFirstByUserIdAndChapterStoryIdOrderByUpdatedAtDesc(Long userId, Long storyId);
+
     @EntityGraph(attributePaths = {"chapter", "chapter.story"})
     List<ReadingProgress> findByUserIdOrderByUpdatedAtDesc(Long userId, Pageable pageable);
 

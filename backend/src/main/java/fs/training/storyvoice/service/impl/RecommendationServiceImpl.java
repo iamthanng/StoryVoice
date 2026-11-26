@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import fs.training.storyvoice.enums.StoryStatus;
+
 @Service
 @RequiredArgsConstructor
 public class RecommendationServiceImpl implements RecommendationService {
@@ -30,8 +32,8 @@ public class RecommendationServiceImpl implements RecommendationService {
     /**
      * Thuật toán Gợi ý truyện tương tự:
      *   1. Nếu user đã đăng nhập: Lấy top 3 thể loại của các truyện mà user đọc/nghe gần nhất từ reading_progress.
-     *   2. Truy vấn các truyện thuộc các thể loại đó.
-     *   3. Nếu là Khách hoặc user chưa có lịch sử đọc: Trả về danh sách các truyện mới nhất.
+     *   2. Truy vấn các truyện thuộc các thể loại đó (loại trừ truyện HIDDEN).
+     *   3. Nếu là Khách hoặc user chưa có lịch sử đọc: Trả về danh sách các truyện mới nhất không bị ẩn.
      */
     @Transactional(readOnly = true)
     public List<StoryResponse> getRecommendedStories(UserPrincipal currentUser, int limit) {
@@ -40,8 +42,8 @@ public class RecommendationServiceImpl implements RecommendationService {
                     currentUser.getId(), PageRequest.of(0, 3));
 
             if (!recentGenreIds.isEmpty()) {
-                Page<Story> recommended = storyRepository.findByGenreIdIn(
-                        recentGenreIds, PageRequest.of(0, limit, Sort.by("createdAt").descending()));
+                Page<Story> recommended = storyRepository.findByGenreIdInAndStatusNot(
+                        recentGenreIds, StoryStatus.HIDDEN, PageRequest.of(0, limit, Sort.by("createdAt").descending()));
 
                 if (!recommended.isEmpty()) {
                     return mapStoriesToResponse(recommended.getContent());
@@ -49,8 +51,9 @@ public class RecommendationServiceImpl implements RecommendationService {
             }
         }
 
-        // Fallback: Lấy danh sách truyện mới nhất
-        Page<Story> latest = storyRepository.findAll(
+        // Fallback: Lấy danh sách truyện mới nhất không bị Ẩn
+        Page<Story> latest = storyRepository.findByStatusNot(
+                StoryStatus.HIDDEN,
                 PageRequest.of(0, limit, Sort.by("createdAt").descending()));
 
         return mapStoriesToResponse(latest.getContent());
@@ -59,7 +62,7 @@ public class RecommendationServiceImpl implements RecommendationService {
     private List<StoryResponse> mapStoriesToResponse(List<Story> stories) {
         return stories.stream().map(story -> {
             StoryResponse response = storyMapper.toStoryResponse(story);
-            response.setTotalChapters(chapterRepository.countByStoryId(story.getId()));
+            response.setTotalChapters(chapterRepository.countByStoryIdAndIsHiddenFalse(story.getId()));
             return response;
         }).collect(Collectors.toList());
     }

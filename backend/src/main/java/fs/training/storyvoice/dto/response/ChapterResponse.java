@@ -21,5 +21,13 @@ public class ChapterResponse {
     private Boolean hasAudio;
     private String audioUrl;
     private AudioSource audioSource;
+    private String officialAudioUrl;
+    private Boolean hasOfficialAudio;
+    private UserAudioResponse userAudio;
+    private Integer price;
+    private Boolean isHidden;
+    private Long version;
+    private Integer duration; // Thời lượng audio (giây)
+    private Integer lastPosition; // Vị trí đọc/nghe dở của người dùng hiện tại (giây)
     private LocalDateTime createdAt;
 }

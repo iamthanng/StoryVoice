@@ -50,6 +50,17 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(ErrorCode.ACCESS_DENIED.getMessage(), ErrorCode.ACCESS_DENIED.name()));
     }
 
+    // Lỗi xung đột phiên bản dữ liệu song song (Optimistic Locking Concurrency)
+    @ExceptionHandler({
+            org.springframework.orm.ObjectOptimisticLockingFailureException.class,
+            jakarta.persistence.OptimisticLockException.class
+    })
+    public ResponseEntity<ApiResponse<Void>> handleOptimisticLockingException(Exception ex) {
+        log.warn("Xung đột dữ liệu đồng thời (Optimistic Lock): {}", ex.getMessage());
+        return ResponseEntity.status(ErrorCode.DATA_CONCURRENCY_CONFLICT.getHttpStatus())
+                .body(ApiResponse.error(ErrorCode.DATA_CONCURRENCY_CONFLICT.getMessage(), ErrorCode.DATA_CONCURRENCY_CONFLICT.name()));
+    }
+
     // Lỗi tùy chỉnh (AppException)
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ApiResponse<Void>> handleAppException(AppException ex) {
@@ -64,6 +75,11 @@ public class GlobalExceptionHandler {
     // Lỗi nghiệp vụ từ Service (những chỗ chưa kịp refactor sang AppException)
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiResponse<Void>> handleRuntimeException(RuntimeException ex) {
+        String message = ex.getMessage();
+        if (message != null && (message.contains("ClientAbortException") || message.contains("aborted by the software") || message.contains("Broken pipe"))) {
+            log.debug("Client đã ngắt kết nối trước khi server hoàn tất phản hồi: {}", message);
+            return null;
+        }
         log.error("Runtime error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage(), ErrorCode.UNCATEGORIZED_EXCEPTION.name()));
@@ -72,8 +88,14 @@ public class GlobalExceptionHandler {
     // Lỗi không xác định
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
+        String message = ex.getMessage();
+        if (message != null && (message.contains("ClientAbortException") || message.contains("aborted by the software") || message.contains("Broken pipe") || message.contains("ServletOutputStream failed to flush"))) {
+            log.debug("Client đã đóng kết nối sớm: {}", message);
+            return null;
+        }
         log.error("Unexpected error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(ErrorCode.UNCATEGORIZED_EXCEPTION.getHttpStatus())
                 .body(ApiResponse.error(ErrorCode.UNCATEGORIZED_EXCEPTION.getMessage(), ErrorCode.UNCATEGORIZED_EXCEPTION.name()));
     }
 }
+

@@ -36,6 +36,19 @@ public class Chapter {
     @Column(name = "access_level", nullable = false, length = 20)
     private AccessLevel accessLevel;
 
+    @Builder.Default
+    @Column(name = "price", nullable = false)
+    private Integer price = 0;
+
+    @Builder.Default
+    @Column(name = "is_hidden", nullable = false)
+    private Boolean isHidden = false;
+
+    @Version
+    @Builder.Default
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -46,6 +59,15 @@ public class Chapter {
         }
         if (this.accessLevel == null) {
             this.accessLevel = AccessLevel.PUBLIC;
+        }
+        if (this.price == null) {
+            this.price = 0;
+        }
+        if (this.isHidden == null) {
+            this.isHidden = false;
+        }
+        if (this.version == null) {
+            this.version = 0L;
         }
     }
 }

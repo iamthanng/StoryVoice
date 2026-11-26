@@ -21,6 +21,7 @@ public interface StoryMapper {
     @Mapping(target = "author", ignore = true)
     @Mapping(target = "genre", ignore = true)
     @Mapping(target = "coverImage", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     Story toStory(StoryRequest request);
 
@@ -28,6 +29,7 @@ public interface StoryMapper {
     @Mapping(target = "author", ignore = true)
     @Mapping(target = "genre", ignore = true)
     @Mapping(target = "coverImage", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     void updateStoryFromRequest(StoryRequest request, @MappingTarget Story story);
 }

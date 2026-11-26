@@ -10,6 +10,8 @@ public enum ErrorCode {
     // ---- Lỗi Authentication & Authorization ----
     LOGIN_REQUIRED(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để tiếp tục"),
     VIP_REQUIRED(HttpStatus.FORBIDDEN, "Tính năng này yêu cầu tài khoản VIP"),
+    PAYMENT_REQUIRED(HttpStatus.PAYMENT_REQUIRED, "Bạn cần mua chương này để tiếp tục đọc"),
+    INSUFFICIENT_COINS(HttpStatus.PAYMENT_REQUIRED, "Số dư Xu của bạn không đủ để mua chương này"),
     ACCESS_DENIED(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập"),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Tên đăng nhập hoặc mật khẩu không chính xác"),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"),
@@ -24,11 +26,16 @@ public enum ErrorCode {
 
     // ---- Lỗi Nghiệp vụ (Story/Chapter/Genre/Author) ----
     STORY_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy truyện"),
+    STORY_HIDDEN(HttpStatus.NOT_FOUND, "Truyện này hiện đang ở trạng thái ẩn hoặc chưa được công khai"),
     CHAPTER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy chương"),
+    CHAPTER_HIDDEN(HttpStatus.NOT_FOUND, "Chương này hiện đang ở trạng thái ẩn hoặc chưa được công khai"),
     AUTHOR_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tác giả"),
     GENRE_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy thể loại"),
     GENRE_EXISTED(HttpStatus.BAD_REQUEST, "Thể loại đã tồn tại"),
     AUDIO_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy file audio"),
+
+    // ---- Lỗi Concurrency / Xung đột dữ liệu ----
+    DATA_CONCURRENCY_CONFLICT(HttpStatus.CONFLICT, "Dữ liệu đã bị thay đổi bởi quản trị viên khác. Vui lòng tải lại trang để lấy dữ liệu mới nhất"),
 
     // ---- Lỗi File Storage & TTS ----
     FILE_EMPTY(HttpStatus.BAD_REQUEST, "File không được để trống"),

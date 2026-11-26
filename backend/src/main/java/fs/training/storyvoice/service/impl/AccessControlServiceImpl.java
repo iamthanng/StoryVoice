@@ -7,6 +7,8 @@ import fs.training.storyvoice.enums.ErrorCode;
 import fs.training.storyvoice.enums.UserRole;
 import fs.training.storyvoice.security.UserPrincipal;
 import fs.training.storyvoice.service.AccessControlService;
+import fs.training.storyvoice.repository.UserUnlockedChapterRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,7 +24,10 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AccessControlServiceImpl implements AccessControlService {
+
+    private final UserUnlockedChapterRepository userUnlockedChapterRepository;
 
     /**
      * Kiểm tra xem người dùng hiện tại có quyền truy cập chương hay không.
@@ -64,9 +69,14 @@ public class AccessControlServiceImpl implements AccessControlService {
             return true;
         }
 
-        // 5. Chương VIP -> Cần cờ isVip = true
+        // 5. Chương VIP / PREMIUM -> Cần thẻ VIP hoặc Đã mua bằng Xu
         if (level == AccessLevel.VIP) {
-            return Boolean.TRUE.equals(currentUser.getIsVip());
+            // Check nếu VIP
+            if (currentUser.hasActiveVip()) {
+                return true;
+            }
+            // Check nếu đã mua bằng Xu
+            return userUnlockedChapterRepository.existsByUserIdAndChapterId(currentUser.getId(), chapter.getId());
         }
 
         return false;
@@ -81,7 +91,8 @@ public class AccessControlServiceImpl implements AccessControlService {
                 throw new AppException(ErrorCode.LOGIN_REQUIRED);
             }
             if (chapter.getAccessLevel() == AccessLevel.VIP) {
-                throw new AppException(ErrorCode.VIP_REQUIRED);
+                // Chúng ta dùng PAYMENT_REQUIRED cho Premium/VIP chapter để FE biết đường hiện nút Mua / Nạp VIP
+                throw new AppException(ErrorCode.PAYMENT_REQUIRED);
             }
             throw new AppException(ErrorCode.ACCESS_DENIED);
         }

@@ -86,11 +86,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/genres/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/authors/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/chapters/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/audio/stream/**").permitAll()
-                        .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/packages").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/transactions/webhook").permitAll()
 
                         // Endpoints dành riêng cho Admin
-                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/admin/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
 
                         // Các request khác yêu cầu xác thực
                         .anyRequest().authenticated());

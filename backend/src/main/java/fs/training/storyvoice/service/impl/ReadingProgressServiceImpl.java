@@ -37,11 +37,12 @@ public class ReadingProgressServiceImpl implements ReadingProgressService {
         Chapter chapter = chapterRepository.findById(request.getChapterId())
                 .orElseThrow(() -> new AppException(ErrorCode.CHAPTER_NOT_FOUND));
 
-        Optional<ReadingProgress> existingProgress = readingProgressRepository.findByUserIdAndChapterId(user.getId(), chapter.getId());
+        Optional<ReadingProgress> existingProgress = readingProgressRepository.findFirstByUserIdAndChapterStoryIdOrderByUpdatedAtDesc(user.getId(), chapter.getStory().getId());
 
         ReadingProgress progress;
         if (existingProgress.isPresent()) {
             progress = existingProgress.get();
+            progress.setChapter(chapter);
             progress.setLastPosition(request.getLastPosition());
         } else {
             progress = ReadingProgress.builder()
@@ -58,10 +59,17 @@ public class ReadingProgressServiceImpl implements ReadingProgressService {
 
     @Transactional(readOnly = true)
     public List<ReadingProgressResponse> getRecentProgress(UserPrincipal currentUser, int limit) {
+        // Fetch more records to ensure we can get enough unique stories
         List<ReadingProgress> list = readingProgressRepository.findByUserIdOrderByUpdatedAtDesc(
-                currentUser.getId(), PageRequest.of(0, limit));
+                currentUser.getId(), PageRequest.of(0, Math.max(limit * 3, 20)));
 
-        return list.stream().map(this::toResponse).collect(Collectors.toList());
+        java.util.Set<Long> seenStories = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+        return list.stream()
+                .map(this::toResponse)
+                .filter(r -> seenStories.add(r.getStoryId()))
+                .limit(limit)
+                .collect(Collectors.toList());
     }
 
     private ReadingProgressResponse toResponse(ReadingProgress rp) {

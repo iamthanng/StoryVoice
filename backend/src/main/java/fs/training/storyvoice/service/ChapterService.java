@@ -14,4 +14,5 @@ public interface ChapterService {
     ChapterResponse updateChapter(Long id, ChapterRequest request);
     ChapterResponse uploadAudio(Long id, MultipartFile audioFile);
     void deleteChapter(Long id);
+    ChapterResponse unlockChapter(Long id, UserPrincipal currentUser);
 }

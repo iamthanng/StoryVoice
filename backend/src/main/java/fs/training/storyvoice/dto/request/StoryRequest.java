@@ -22,4 +22,6 @@ public class StoryRequest {
     private String description;
 
     private StoryStatus status;
+
+    private Long version;
 }

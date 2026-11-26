@@ -24,4 +24,10 @@ public class ChapterRequest {
 
     @NotNull(message = "FIELD_REQUIRED")
     private AccessLevel accessLevel;
+
+    private Integer price;
+
+    private Boolean isHidden;
+
+    private Long version;
 }

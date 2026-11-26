@@ -19,5 +19,6 @@ public class StoryResponse {
     private String description;
     private StoryStatus status;
     private Long totalChapters;
+    private Long version;
     private LocalDateTime createdAt;
 }

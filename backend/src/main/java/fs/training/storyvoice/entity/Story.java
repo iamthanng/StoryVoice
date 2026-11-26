@@ -40,6 +40,11 @@ public class Story {
     @Column(length = 20)
     private StoryStatus status;
 
+    @Version
+    @Builder.Default
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -50,6 +55,9 @@ public class Story {
         }
         if (this.status == null) {
             this.status = StoryStatus.ONGOING;
+        }
+        if (this.version == null) {
+            this.version = 0L;
         }
     }
 }
