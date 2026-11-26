@@ -36,3 +36,9 @@ build/
 implementation_plan.md
 
 frontend/node_modules/
+
+# Local secrets & environment files
+.env
+.env.*
+**/application-local.properties
+application-local.properties

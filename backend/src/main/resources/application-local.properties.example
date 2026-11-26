@@ -1,0 +1,22 @@
+# Copy file này thành application-local.properties (đã được .gitignore) và điền key thật của bạn
+spring.datasource.username=root
+spring.datasource.password=123456
+
+app.jwt.secret=
+app.tts.elevenlabs.api-key=
+app.ai.gemini.api-key=
+
+spring.security.oauth2.client.registration.google.client-id=
+spring.security.oauth2.client.registration.google.client-secret=
+app.google.client-id=
+
+spring.mail.username=
+spring.mail.password=
+
+cloudinary.cloud-name=
+cloudinary.api-key=
+cloudinary.api-secret=
+
+payos.client-id=
+payos.api-key=
+payos.checksum-key=
