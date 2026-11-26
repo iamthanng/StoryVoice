@@ -1,14 +1,18 @@
 import React from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const AdminLayout = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const navItems = [
-    { to: '/admin', label: '📊 Dashboard', end: true },
-    { to: '/admin/stories', label: '📚 Quản lý Truyện' },
-    { to: '/admin/genres', label: '🏷️ Quản lý Thể loại' },
-    { to: '/admin/authors', label: '✍️ Quản lý Tác giả' },
-    { to: '/admin/users', label: '👥 Quản lý Người dùng' },
+    { to: '/admin', label: `📊 ${t('admin.layout.dashboard')}`, end: true },
+    { to: '/admin/stories', label: `📚 ${t('admin.layout.stories')}` },
+    { to: '/admin/genres', label: `🏷️ ${t('admin.layout.genres')}` },
+    { to: '/admin/authors', label: `✍️ ${t('admin.layout.authors')}` },
+    { to: '/admin/users', label: `👥 ${t('admin.layout.users')}` },
+    { to: '/admin/packages', label: `💎 Quản lý Gói Nạp` },
+    { to: '/admin/transactions', label: `💰 Lịch sử Giao dịch` },
   ];
 
   return (
@@ -44,7 +48,7 @@ const AdminLayout = () => {
             onClick={() => { localStorage.clear(); navigate('/login'); }}
             className="w-full text-left text-sm text-red-400 hover:text-red-300 px-3 py-2 rounded-lg hover:bg-red-500/10 transition-colors"
           >
-            🚪 Đăng xuất
+            🚪 {t('admin.layout.logout')}
           </button>
         </div>
       </aside>

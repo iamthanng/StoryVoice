@@ -62,21 +62,21 @@ const LoginPage = () => {
         login(jwt, userData);
         navigate('/');
       } catch (err) {
-        setError(err.response?.data?.message || 'Đăng nhập Google thất bại. Vui lòng thử lại.');
+        setError(err.response?.data?.message || t('messages.GOOGLE_LOGIN_FAILED'));
       } finally {
         setGoogleLoading(false);
       }
     },
     onError: () => {
-      setError('Đăng nhập Google bị hủy hoặc thất bại.');
+      setError(t('messages.GOOGLE_LOGIN_CANCELLED'));
     },
   });
 
   return (
     <div className="flex justify-center items-center min-h-[70vh] px-4">
       <div className="bg-surface p-8 rounded-2xl shadow-2xl shadow-black/50 w-full max-w-md border border-gray-800">
-        <h2 className="text-3xl font-extrabold text-center text-primary mb-2">Đăng nhập</h2>
-        <p className="text-center text-textSecondary text-sm mb-6">Chào mừng trở lại StoryVoice!</p>
+        <h2 className="text-3xl font-extrabold text-center text-primary mb-2">{t('auth.login.title')}</h2>
+        <p className="text-center text-textSecondary text-sm mb-6">{t('auth.login.subtitle')}</p>
 
         {error && (
           <div className="bg-red-500/10 border border-red-500/40 text-red-400 p-3 rounded-lg mb-4 text-sm">
@@ -92,7 +92,7 @@ const LoginPage = () => {
           className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-800 font-semibold py-2.5 px-4 rounded-xl border border-gray-300 transition-colors disabled:opacity-50 mb-4 shadow-sm"
         >
           {googleLoading ? (
-            <span className="text-sm">Đang xử lý...</span>
+            <span className="text-sm">{t('common.processing')}</span>
           ) : (
             <>
               <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -101,28 +101,27 @@ const LoginPage = () => {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
               </svg>
-              <span className="text-sm">Đăng nhập với Google</span>
+              <span className="text-sm">{t('auth.login.googleButton')}</span>
             </>
           )}
         </button>
 
-        {/* Divider */}
         <div className="flex items-center gap-3 mb-4">
           <div className="flex-1 h-px bg-gray-700" />
-          <span className="text-textSecondary text-xs">hoặc</span>
+          <span className="text-textSecondary text-xs">{t('common.or')}</span>
           <div className="flex-1 h-px bg-gray-700" />
         </div>
 
         {/* Username/Password Form */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-textSecondary text-sm mb-1">Tên đăng nhập</label>
+            <label className="block text-textSecondary text-sm mb-1">{t('auth.login.username')}</label>
             <input
               type="text"
               className="w-full bg-background border border-gray-700 rounded-lg px-4 py-2.5 text-textPrimary focus:outline-none focus:border-primary transition-colors"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Nhập tên tài khoản"
+              placeholder={t('auth.login.usernamePlaceholder')}
             />
             {fieldErrors.username && (
               <p className="text-red-500 text-xs mt-1">{t(`errors.${fieldErrors.username}`)}</p>
@@ -130,9 +129,9 @@ const LoginPage = () => {
           </div>
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="text-textSecondary text-sm">Mật khẩu</label>
+              <label className="text-textSecondary text-sm">{t('auth.login.password')}</label>
               <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-                Quên mật khẩu?
+                {t('auth.login.forgotPassword')}
               </Link>
             </div>
             <input
@@ -151,14 +150,14 @@ const LoginPage = () => {
             disabled={loading || googleLoading}
             className="w-full bg-primary hover:bg-orange-600 text-white font-bold py-2.5 px-4 rounded-lg transition-colors disabled:opacity-50"
           >
-            {loading ? 'Đang xử lý...' : 'Đăng nhập'}
+            {loading ? t('common.processing') : t('auth.login.submit')}
           </button>
         </form>
 
         <p className="text-center text-textSecondary text-sm mt-6">
-          Chưa có tài khoản?{' '}
+          {t('auth.login.noAccount')}{' '}
           <Link to="/register" className="text-primary hover:underline font-medium">
-            Đăng ký ngay
+            {t('auth.login.registerNow')}
           </Link>
         </p>
       </div>

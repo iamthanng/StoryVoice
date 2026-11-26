@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getAllStories, searchStories } from '../services/storyService';
 import { getMediaUrl } from '../utils/urlHelper';
 import api from '../services/api';
+import { useTranslation } from 'react-i18next';
 
 const BrowsePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -10,6 +11,7 @@ const BrowsePage = () => {
   const [genres, setGenres] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalPages, setTotalPages] = useState(0);
+  const { t } = useTranslation();
 
   const keyword = searchParams.get('keyword') || '';
   const genreId = searchParams.get('genre') || '';
@@ -55,7 +57,7 @@ const BrowsePage = () => {
       <div className="flex flex-col md:flex-row gap-3 mb-8 p-4 bg-surface rounded-xl border border-gray-800">
         <input
           type="text"
-          placeholder="🔍  Tìm kiếm theo tên truyện, tác giả..."
+          placeholder={t('browse.searchPlaceholder')}
           defaultValue={keyword}
           onKeyDown={(e) => {
             if (e.key === 'Enter') setParam('keyword', e.target.value.trim());
@@ -67,7 +69,7 @@ const BrowsePage = () => {
           onChange={(e) => setParam('genre', e.target.value)}
           className="bg-background border border-gray-700 rounded-lg px-4 py-2 text-textPrimary focus:outline-none focus:border-primary transition-colors text-sm"
         >
-          <option value="">-- Tất cả thể loại --</option>
+          <option value="">{t('browse.allGenres')}</option>
           {genres.map((g) => (
             <option key={g.id} value={g.id}>{g.name}</option>
           ))}
@@ -77,7 +79,7 @@ const BrowsePage = () => {
             onClick={() => setSearchParams({})}
             className="text-textSecondary hover:text-white text-sm px-3 py-2 border border-gray-700 rounded-lg transition-colors"
           >
-            ✕ Xóa bộ lọc
+            {t('browse.clearFilter')}
           </button>
         )}
       </div>
@@ -85,8 +87,8 @@ const BrowsePage = () => {
       {/* Results info */}
       {(keyword || genreId) && !loading && (
         <p className="text-textSecondary text-sm mb-4">
-          {keyword && <>Kết quả tìm kiếm cho: <span className="text-white font-semibold">"{keyword}"</span> — </>}
-          {stories.length === 0 ? 'Không tìm thấy truyện phù hợp.' : `${stories.length} truyện`}
+          {keyword && <>{t('browse.searchResultFor')}<span className="text-white font-semibold">"{keyword}"</span> — </>}
+          {stories.length === 0 ? t('browse.notFound') : t('browse.storyCount', { count: stories.length })}
         </p>
       )}
 
@@ -103,7 +105,7 @@ const BrowsePage = () => {
         </div>
       ) : stories.length === 0 ? (
         <div className="text-center py-20 text-textSecondary bg-surface rounded-xl border border-gray-800">
-          Không có truyện nào phù hợp.
+          {t('browse.noStories')}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
@@ -113,14 +115,14 @@ const BrowsePage = () => {
                 {story.coverImage ? (
                   <img src={getMediaUrl(story.coverImage)} alt={story.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-textSecondary text-xs bg-gray-800">No Cover</div>
+                  <div className="w-full h-full flex items-center justify-center text-textSecondary text-xs bg-gray-800">{t('browse.noCover')}</div>
                 )}
                 {story.status === 'COMPLETED' && (
-                  <span className="absolute top-1.5 right-1.5 bg-green-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">Full</span>
+                  <span className="absolute top-1.5 right-1.5 bg-green-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">{t('browse.statusFull')}</span>
                 )}
               </div>
               <h3 className="text-sm font-semibold text-white line-clamp-2 group-hover:text-primary transition-colors leading-snug">{story.title}</h3>
-              <p className="text-xs text-textSecondary mt-1 truncate">{story.authorName || 'Đang cập nhật'}</p>
+              <p className="text-xs text-textSecondary mt-1 truncate">{story.authorName || t('browse.authorUnknown')}</p>
             </Link>
           ))}
         </div>
@@ -129,7 +131,7 @@ const BrowsePage = () => {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-center items-center gap-2 mt-10">
-          <button onClick={() => setPage(page - 1)} disabled={page === 0} className="px-4 py-2 rounded-lg bg-surface border border-gray-700 text-textSecondary hover:text-white disabled:opacity-30 transition-colors text-sm">← Trước</button>
+          <button onClick={() => setPage(page - 1)} disabled={page === 0} className="px-4 py-2 rounded-lg bg-surface border border-gray-700 text-textSecondary hover:text-white disabled:opacity-30 transition-colors text-sm">{t('common.prev')}</button>
           {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
             const p = totalPages <= 7 ? i : Math.max(0, page - 3) + i;
             if (p >= totalPages) return null;
@@ -137,7 +139,7 @@ const BrowsePage = () => {
               <button key={p} onClick={() => setPage(p)} className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors border ${p === page ? 'bg-primary border-primary text-white' : 'bg-surface border-gray-700 text-textSecondary hover:text-white'}`}>{p + 1}</button>
             );
           })}
-          <button onClick={() => setPage(page + 1)} disabled={page >= totalPages - 1} className="px-4 py-2 rounded-lg bg-surface border border-gray-700 text-textSecondary hover:text-white disabled:opacity-30 transition-colors text-sm">Sau →</button>
+          <button onClick={() => setPage(page + 1)} disabled={page >= totalPages - 1} className="px-4 py-2 rounded-lg bg-surface border border-gray-700 text-textSecondary hover:text-white disabled:opacity-30 transition-colors text-sm">{t('common.next')}</button>
         </div>
       )}
     </div>

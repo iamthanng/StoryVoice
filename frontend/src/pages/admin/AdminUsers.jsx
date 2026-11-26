@@ -1,7 +1,11 @@
+import { confirmDialog } from '../../utils/confirm';
+import { toast } from '../../utils/toast';
 import React, { useEffect, useState } from 'react';
 import { adminGetUsers, adminSetVip } from '../../services/adminService';
+import { useTranslation } from 'react-i18next';
 
 const AdminUsers = () => {
+  const { t } = useTranslation();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -15,33 +19,33 @@ const AdminUsers = () => {
   useEffect(() => { fetchUsers(); }, []);
 
   const toggleVip = async (user) => {
-    const newVip = !user.vip;
-    const label = newVip ? 'cấp VIP' : 'thu hồi VIP';
-    if (!window.confirm(`Xác nhận ${label} cho "${user.username}"?`)) return;
+    const newVip = !user.isVip;
+    const action = newVip ? t('admin.users.grantVipLabel') : t('admin.users.revokeVipLabel');
+    if (!await confirmDialog(t('messages.CONFIRM_VIP', { action, username: user.username }))) return;
     try {
       await adminSetVip(user.id, newVip);
       fetchUsers();
     } catch (err) {
-      alert(err.response?.data?.message || 'Có lỗi xảy ra.');
+      toast.success(err.response?.data?.message || t('errors.UNKNOWN'));
     }
   };
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold text-white mb-6">Quản lý Người dùng</h1>
+      <h1 className="text-3xl font-extrabold text-white mb-6">{t('admin.users.title')}</h1>
       {loading ? (
-        <div className="text-textSecondary">Đang tải...</div>
+        <div className="text-textSecondary">{t('admin.common.loading')}</div>
       ) : (
         <div className="bg-surface rounded-xl border border-gray-800 overflow-hidden">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-800 text-textSecondary text-xs uppercase tracking-wide">
               <tr>
                 <th className="text-left p-4 w-12">#</th>
-                <th className="text-left p-4">Tên đăng nhập</th>
-                <th className="text-left p-4 hidden md:table-cell">Email</th>
-                <th className="text-left p-4">Vai trò</th>
-                <th className="text-left p-4">VIP</th>
-                <th className="text-right p-4">Hành động</th>
+                <th className="text-left p-4">{t('admin.users.username')}</th>
+                <th className="text-left p-4 hidden md:table-cell">{t('admin.users.email')}</th>
+                <th className="text-left p-4">{t('admin.users.role')}</th>
+                <th className="text-left p-4">{t('admin.users.vip')}</th>
+                <th className="text-right p-4">{t('admin.common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -56,7 +60,7 @@ const AdminUsers = () => {
                     </span>
                   </td>
                   <td className="p-4">
-                    {u.vip ? (
+                    {u.isVip ? (
                       <span className="text-xs font-bold px-2 py-1 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/40">VIP ✓</span>
                     ) : (
                       <span className="text-xs text-textSecondary">—</span>
@@ -66,20 +70,20 @@ const AdminUsers = () => {
                     {u.role !== 'ADMIN' && (
                       <button
                         onClick={() => toggleVip(u)}
-                        className={`text-xs px-3 py-1.5 rounded transition-colors ${
-                          u.vip
-                            ? 'bg-red-600/20 hover:bg-red-600/40 text-red-400'
-                            : 'bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400'
+                        className={`text-xs px-3 py-1.5 rounded transition-colors font-medium border ${
+                          u.isVip
+                            ? 'bg-gray-800/50 text-gray-400 border-gray-700 hover:bg-gray-700 hover:text-white'
+                            : 'bg-yellow-600/20 text-yellow-500 border-yellow-600/30 hover:bg-yellow-600 hover:text-white'
                         }`}
                       >
-                        {u.vip ? 'Thu hồi VIP' : 'Cấp VIP'}
+                        {u.isVip ? t('admin.users.revokeVipBtn') : t('admin.users.grantVipBtn')}
                       </button>
                     )}
                   </td>
                 </tr>
               ))}
               {users.length === 0 && (
-                <tr><td colSpan="6" className="p-8 text-center text-textSecondary">Không có người dùng nào.</td></tr>
+                <tr><td colSpan="6" className="p-8 text-center text-textSecondary">{t('admin.users.notFound')}</td></tr>
               )}
             </tbody>
           </table>

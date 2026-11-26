@@ -23,12 +23,12 @@ const ResetPasswordPage = () => {
     setFieldErrors({});
     if (password !== confirm) {
       setIsError(true);
-      setMsg('Mật khẩu xác nhận không khớp.');
+      setMsg(t('auth.resetPassword.passwordMismatch'));
       return;
     }
     if (password.length < 6) {
       setIsError(true);
-      setMsg('Mật khẩu phải có ít nhất 6 ký tự.');
+      setMsg(t('auth.resetPassword.passwordTooShort'));
       return;
     }
     setLoading(true);
@@ -37,15 +37,15 @@ const ResetPasswordPage = () => {
       await api.post('/auth/reset-password', { token, newPassword: password });
       setIsError(false);
       setDone(true);
-      setMsg('✅ Mật khẩu đã được đặt lại thành công!');
+      setMsg(t('messages.RESET_PASSWORD_SUCCESS'));
       setTimeout(() => navigate('/login'), 2500);
     } catch (err) {
       setIsError(true);
       if (err.errorCode === 'VALIDATION_FAILED' && err.fieldErrors) {
         setFieldErrors(err.fieldErrors);
-        setMsg('Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.');
+        setMsg(t('messages.VALIDATION_ERROR'));
       } else {
-        setMsg(err.errorCode ? t(`errors.${err.errorCode}`) : (err.message || 'Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.'));
+        setMsg(err.errorCode ? t(`errors.${err.errorCode}`) : (err.message || t('messages.RESET_PASSWORD_INVALID')));
       }
     } finally {
       setLoading(false);
@@ -57,9 +57,9 @@ const ResetPasswordPage = () => {
       <div className="flex justify-center items-center min-h-[70vh] px-4">
         <div className="bg-surface p-8 rounded-2xl border border-gray-800 text-center max-w-md w-full">
           <div className="text-5xl mb-3">⚠️</div>
-          <h2 className="text-xl font-bold text-white mb-2">Link không hợp lệ</h2>
-          <p className="text-textSecondary text-sm mb-4">Vui lòng yêu cầu link đặt lại mật khẩu mới.</p>
-          <Link to="/forgot-password" className="text-primary hover:underline">Quên mật khẩu</Link>
+          <h2 className="text-xl font-bold text-white mb-2">{t('auth.resetPassword.invalidLinkTitle')}</h2>
+          <p className="text-textSecondary text-sm mb-4">{t('auth.resetPassword.invalidLinkSubtitle')}</p>
+          <Link to="/forgot-password" className="text-primary hover:underline">{t('auth.resetPassword.forgotPasswordLink')}</Link>
         </div>
       </div>
     );
@@ -70,8 +70,8 @@ const ResetPasswordPage = () => {
       <div className="bg-surface p-8 rounded-2xl shadow-2xl shadow-black/50 w-full max-w-md border border-gray-800">
         <div className="text-center mb-6">
           <div className="text-5xl mb-3">🔒</div>
-          <h2 className="text-2xl font-extrabold text-white">Đặt lại mật khẩu</h2>
-          <p className="text-textSecondary text-sm mt-1">Nhập mật khẩu mới cho tài khoản của bạn.</p>
+          <h2 className="text-2xl font-extrabold text-white">{t('auth.resetPassword.title')}</h2>
+          <p className="text-textSecondary text-sm mt-1">{t('auth.resetPassword.subtitle')}</p>
         </div>
 
         {msg && (
@@ -83,12 +83,12 @@ const ResetPasswordPage = () => {
         {!done && (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-textSecondary text-sm mb-1">Mật khẩu mới</label>
+              <label className="block text-textSecondary text-sm mb-1">{t('auth.resetPassword.newPassword')}</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Tối thiểu 6 ký tự"
+                placeholder={t('auth.resetPassword.newPasswordPlaceholder')}
                 className="w-full bg-background border border-gray-700 rounded-lg px-4 py-2.5 text-textPrimary focus:outline-none focus:border-primary transition-colors"
               />
               {fieldErrors.newPassword && (
@@ -96,13 +96,13 @@ const ResetPasswordPage = () => {
               )}
             </div>
             <div>
-              <label className="block text-textSecondary text-sm mb-1">Xác nhận mật khẩu</label>
+              <label className="block text-textSecondary text-sm mb-1">{t('auth.resetPassword.confirmPassword')}</label>
               <input
                 type="password"
                 required
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Nhập lại mật khẩu mới"
+                placeholder={t('auth.resetPassword.confirmPasswordPlaceholder')}
                 className="w-full bg-background border border-gray-700 rounded-lg px-4 py-2.5 text-textPrimary focus:outline-none focus:border-primary transition-colors"
               />
             </div>
@@ -111,17 +111,17 @@ const ResetPasswordPage = () => {
               disabled={loading}
               className="w-full bg-primary hover:bg-orange-600 text-white font-bold py-2.5 px-4 rounded-lg transition-colors disabled:opacity-50"
             >
-              {loading ? 'Đang lưu...' : 'Đặt lại mật khẩu'}
+              {loading ? t('common.saving') : t('auth.resetPassword.submit')}
             </button>
           </form>
         )}
 
         {done && (
-          <p className="text-center text-textSecondary text-sm mt-2">Đang chuyển về trang đăng nhập...</p>
+          <p className="text-center text-textSecondary text-sm mt-2">{t('auth.resetPassword.redirecting')}</p>
         )}
 
         <p className="text-center text-textSecondary text-sm mt-6">
-          <Link to="/login" className="text-primary hover:underline">← Quay lại đăng nhập</Link>
+          <Link to="/login" className="text-primary hover:underline">{t('auth.resetPassword.backToLogin')}</Link>
         </p>
       </div>
     </div>

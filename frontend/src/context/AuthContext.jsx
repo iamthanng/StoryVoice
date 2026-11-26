@@ -26,8 +26,32 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('user');
       setUser(null);
     }
+    
+    // Fetch latest user data from server if token exists
+    if (token && token !== 'undefined' && token !== 'null') {
+      api.get('/auth/me').then(res => {
+        const userData = res.data.data;
+        setUser(userData);
+        localStorage.setItem('user', JSON.stringify(userData));
+      }).catch(err => {
+        console.error("Failed to fetch fresh user data", err);
+      });
+    }
+
     setLoading(false);
   }, []);
+
+  const refreshUser = async () => {
+    try {
+      const res = await api.get('/auth/me');
+      const userData = res.data.data;
+      setUser(userData);
+      localStorage.setItem('user', JSON.stringify(userData));
+      return userData;
+    } catch (error) {
+      console.error("Failed to refresh user", error);
+    }
+  };
 
   const login = (token, userData) => {
     localStorage.setItem('token', token);
@@ -43,7 +67,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, logout, loading, refreshUser }}>
       {!loading && children}
     </AuthContext.Provider>
   );
